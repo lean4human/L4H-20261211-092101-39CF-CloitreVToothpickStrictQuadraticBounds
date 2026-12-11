@@ -9,5 +9,33 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261211-092101-39CF-CloitreVToothpickStrictQuadraticBounds",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let \\(a(n)\\) be the total number of V-toothpicks after \\(n\\) rounds of Cloitre's honeycomb growth, with \\(a(0)=0\\). Let \\(\\kappa\\) be the density constant in Theorem 24, given equivalently by the absolutely convergent series in Equation 25 specified below. Theorem 32 establishes\n\\[\n\\liminf_{n\\to\\infty}\\frac{a(n)}{n^2}=\\frac{9\\kappa}{8},\\qquad\n\\limsup_{n\\to\\infty}\\frac{a(n)}{n^2}=\\frac{3\\kappa}{2}.\n\\]\nIs it true that for every integer \\(n\\ge 3\\),\n\\[\n\\frac{9\\kappa}{8}<\\frac{a(n)}{n^2}<\\frac{3\\kappa}{2}?\n\\]\nBoth inequalities must be strict at every such index.",
+          "title": "Do all V-toothpick counts lie strictly between their limiting quadratic bounds?",
+          "value": "A resolution determines whether the two sharp asymptotic quadratic constants also give strict bounds at every finite round from the third onward."
+        },
+        "zh": {
+          "statement": "设 \\(a(n)\\) 为 Cloitre 的蜂窝格 V 形牙签生长经过 \\(n\\) 轮后的牙签总数，且 \\(a(0)=0\\)。令 \\(\\kappa\\) 为定理 24 中的密度常数，它等价地由下文所给的式 25 中的绝对收敛级数确定。定理 32 已证明\n\\[\n\\liminf_{n\\to\\infty}\\frac{a(n)}{n^2}=\\frac{9\\kappa}{8},\\qquad\n\\limsup_{n\\to\\infty}\\frac{a(n)}{n^2}=\\frac{3\\kappa}{2}.\n\\]\n是否对于每个整数 \\(n\\ge 3\\)，都有\n\\[\n\\frac{9\\kappa}{8}<\\frac{a(n)}{n^2}<\\frac{3\\kappa}{2}?\n\\]\n上述范围内每个指标处的两个不等式均须严格成立。",
+          "title": "V 形牙签序列的计数是否始终严格介于两个极限二次界之间？",
+          "value": "解答将确定两个尖锐的渐近二次常数能否同时作为从第三轮起每一有限轮计数的严格上下界。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Benoît Cloitre"
+        ],
+        "locator": "Section Nine, page thirty, second sentence of the opening paragraph. The count is defined in Section One and Lemma Five. The density is defined in Theorem Twenty Four and expressed in Equation Twenty Five. The limiting ratios are given in Theorem Thirty Two.",
+        "path": "README.md",
+        "prior_credit": "Benoît Cloitre proves the existence of the density, its convergent series representation, the asymptotic profile and both limiting ratios in Theorems Twenty Four, Twenty Five and Thirty Two. Proposition Thirty Three supplies a general upper bound. Omar E. Pol introduced the V-toothpick construction and its counting sequence in 2009, as acknowledged in Section One.",
+        "revision": "9a49ab75c7b30e6f5a57170df53723068776c9ae",
+        "sha256": "8557f9c27dfb7868d41287ffdaa565bd4f005114e749b6f370d24f006657d290"
+      },
+      "state": "preparing",
+      "target_digest": "b1049c77a1f2674b4bb055fb50843fdcbc50217812509313e314b10e16299444"
+    }
+  }
 }
