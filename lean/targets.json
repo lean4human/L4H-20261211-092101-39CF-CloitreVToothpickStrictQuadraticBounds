@@ -24,6 +24,30 @@
           "value": "解答将确定两个尖锐的渐近二次常数能否同时作为从第三轮起每一有限轮计数的严格上下界。"
         }
       },
+      "review": {
+        "boundary_cases": "The zero-round count and empty cone have value zero. The proposition includes round three and excludes earlier rounds. A count equal to either bound would fail the proposition.",
+        "correspondence": {
+          "conclusion": "The conjunction compares the same real normalized count to nine eighths of the density below and three halves above, both with strict inequalities.",
+          "correspondence": "The frozen original statement, both submitted languages and the Lean proposition agree on the count, the specified density, the threshold, the constants and the direction of both comparisons.",
+          "definitions": "The frozen growth implements first touch on the honeycomb, counts all births through the preceding tick for the global sequence, and computes the fixed density from the ordinary cone masses.",
+          "hypotheses": "Natural round numbers subject only to the threshold of three are precisely the integer rounds covered by the paper. The sequence and density are defined, not assumed.",
+          "reviewer": "site-review-RHvK9TaodvE7uUewMOAicq-oymLTOeeBdYfi7Eaiyz4",
+          "scope": "The theorem on the limiting ratios is established context. This registration covers only the separate pointwise question attributed to Cloitre in the first paragraph of Section Nine.",
+          "source_statement": "Section Nine, page thirty, second sentence of the opening paragraph, asks whether the normalized count lies strictly between both specified bounds at every round starting with the third."
+        },
+        "dependencies": "Cloitre’s Definition Three, Remark Four, Lemma Five, Section Three subsection Two, Equation Twenty Five and Theorem Thirty Two fix the meaning of the model and constants. The Lean target imports Mathlib.",
+        "domains": "The growth uses integer coordinate pairs in two colors, natural times and cone sizes, and a real sum and real quotient for the target comparisons.",
+        "evidence": {
+          "audit_sha256": "be41e72fb5df096690604899809a76068deaf2579d6f98fb4a1a3b2e9c5bc274",
+          "owner_pull_request": 1,
+          "proposal_sha256": "7ce92439623bc01af5ff7295b4b1dcb209b39f4f7d359762c42da490fecb7cd2"
+        },
+        "nonvacuity": "The index threshold is inhabited, both model variants have the specified seed, and the series in the fixed real definition is absolutely convergent by the paper’s estimates.",
+        "preparer": "site-publication-9a49ab75c7b30e6f5a57170df53723068776c9ae",
+        "reviewer": "site-review-RHvK9TaodvE7uUewMOAicq-oymLTOeeBdYfi7Eaiyz4",
+        "source_sha256": "8557f9c27dfb7868d41287ffdaa565bd4f005114e749b6f370d24f006657d290",
+        "target_digest": "b1049c77a1f2674b4bb055fb50843fdcbc50217812509313e314b10e16299444"
+      },
       "source": {
         "authors": [
           "Benoît Cloitre"
@@ -34,7 +58,7 @@
         "revision": "9a49ab75c7b30e6f5a57170df53723068776c9ae",
         "sha256": "8557f9c27dfb7868d41287ffdaa565bd4f005114e749b6f370d24f006657d290"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "b1049c77a1f2674b4bb055fb50843fdcbc50217812509313e314b10e16299444"
     }
   }
