@@ -1,0 +1,73 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The seed starts at time zero. A batch with zero proposals leaves the vertex intact. Only a vertex whose stored birth time equals the current time can emit.",
+      "clause": "honeycomb-first-touch",
+      "conclusion": "The option stores the time and count of the first nonzero proposal batch. A count of one records a birth and a count of two or three records a block. The state then persists.",
+      "definitions": "False and true encode the two vertex colors. The two branches of neighbors give the three forward neighbors and the three reverse neighbors from the paper.",
+      "dependencies": "Definition Three specifies synchronous proposals and permanence. The paper gives both adjacency lists in the same subsection. The target uses those exact offsets.",
+      "hypotheses": "The ordinary rule requires a retained seed and initially intact nonseed vertices. A vertex outside the retained finset never sends or receives an effective proposal.",
+      "nonvacuity": "The seed produces a genuine birth even when it has no retained neighbors. Both finite domains used with positive size contain the designated seed.",
+      "quantifiers": "The two colors occur over all pairs of integer coordinates. The recurrence applies to each retained vertex and to every nonnegative discrete time.",
+      "scope_and_credit": "This clause formalizes Cloitre’s lattice model and ordinary local growth. The seed exception is controlled by a separate flag and is used only in the global count.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The zero-round branch returns zero, and the first round counts just the seed. A first touch by the preceding tick is reached by a chain of at most that many lattice edges.",
+      "clause": "global-cumulative-count",
+      "conclusion": "Lemma Five matches pieces placed in a positive round to births one tick earlier. Counting births cumulatively in the box therefore gives the paper’s total piece count.",
+      "definitions": "Total counts the vertices marked born by the previous time in the coordinate box. Stored first-touch times make the count cumulative, and blocked vertices are excluded.",
+      "dependencies": "Lemma Five fixes the time shift, and Section Three subsection Two fixes the seed orientation. Each edge changes either coordinate by at most one, so the box contains all relevant proposals.",
+      "hypotheses": "The first piece chooses the two specified neighbors of the seed. The omitted neighbor is the third listed neighbor. Later births follow the ordinary local rule.",
+      "nonvacuity": "The paper lists counts zero, one, three and seven in the first four positions. In particular the first index tested by the theorem has a cumulative count of seven.",
+      "quantifiers": "Each nonnegative round number has one cumulative count. For a positive round number the accumulation covers the seed time through the preceding time inclusive.",
+      "scope_and_credit": "This implements Cloitre’s cumulative sequence for the construction credited to Omar E. Pol. The finite box evaluates the same finite-time process on the whole lattice.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For a positive size the strict cutoff forces both coordinates below the size, so the preliminary box omits no cone vertex. The empty zero cone has mass zero.",
+      "clause": "cone-mass",
+      "conclusion": "At the cardinality of the cone all births have already occurred. The finite count therefore gives exactly the mass used in the paper’s density formula.",
+      "definitions": "The cone filters the integer coordinate intervals by twice the first coordinate plus the second coordinate and color. Cone mass counts vertices ever born, equivalent to evaluation of the birth polynomial at one.",
+      "dependencies": "The cone and its birth polynomial are defined in Section Two subsection Two. Remark Four bounds the final birth time by one less than the number of vertices.",
+      "hypotheses": "Growth on each positive cone uses the ordinary rule, with the seed able to send to every retained neighbor. The global omission flag is false for this calculation.",
+      "nonvacuity": "The size-one cone contains just the seed and has mass one. Each birth at positive time has a predecessor born at the previous time, giving the finite bound on the last birth.",
+      "quantifiers": "Cone sizes are natural numbers and coordinates are nonnegative integers for either color. Positive sizes use the strict cone cutoff and the zero size is treated separately.",
+      "scope_and_credit": "This clause encodes the cone masses used by Cloitre. The target needs the total mass and therefore counts births directly instead of constructing the entire polynomial.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The initial term uses the cone of size two and its predecessor of size one, with denominator four. All later terms have positive denominators.",
+      "clause": "density-constant",
+      "conclusion": "Both cone masses are cast to real numbers before subtraction. Real division and the shifted indices give exactly the density of Theorem Twenty Four by Equation Twenty Five.",
+      "definitions": "The density is five sixths minus one sixth of the sum of the differences of the two cone masses, at a power of two and the preceding size, divided by the corresponding power of four.",
+      "dependencies": "Theorem Twenty Four defines the density. The proof of Theorem Twenty Five gives Equation Twenty Five, and Appendix A supplies an explicit bound on the dyadic mass differences.",
+      "hypotheses": "The known absolute convergence follows from the bound on dyadic cone mass differences. The fixed target uses this series without introducing a free constant or a further hypothesis.",
+      "nonvacuity": "The bound on the mass differences gives a summable majorant proportional to a polynomial in the index times two to the negative index. This makes the real infinite sum agree with the source series.",
+      "quantifiers": "Equation Twenty Five sums over every positive integer index. The target uses all natural indices and adds one in both cone sizes and in the denominator exponent.",
+      "scope_and_credit": "The density and its series are credited to Cloitre as established background. The pointwise question uses this particular real value in both bounds.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The third round is included, and both equalities would violate the requested strict bounds. Indices zero, one and two are outside the claim, and the divisor is positive throughout the claimed range.",
+      "clause": "pointwise-strict-bounds",
+      "conclusion": "The lower term is strictly below the normalized count, which is strictly below the upper term. Theorem Thirty Two supplies the limiting ratios as background. The Lean proposition asks for both finite-index inequalities.",
+      "definitions": "The middle ratio is the real cumulative count divided by the square of the real index. The two fixed coefficients are nine eighths and three halves of the same source density.",
+      "dependencies": "Section Nine gives the full open sentence. Theorem Thirty Two gives the two limiting ratios. Proposition Thirty Three gives a looser upper bound and therefore does not decide either endpoint as requested.",
+      "hypotheses": "The only implication premise is the index threshold of three. The count and density are fixed definitions, with no choice of seed, cone, index subsequence or auxiliary assumption left to the solver.",
+      "nonvacuity": "There are natural indices satisfying the premise, beginning with three. The total and density are independently specified, so the universal claim is an actual pointwise assertion about the source sequence.",
+      "quantifiers": "For every natural number starting at three, the single inequality chain in the source becomes a conjunction at the same index. Integers in that range are exactly the corresponding natural numbers.",
+      "scope_and_credit": "Cloitre posed the exact strict bounds question. The thesis here concerns finite rounds. The separately posed prefix correction question has its own permanent record and a fixed proof of kernel identities.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "7ce92439623bc01af5ff7295b4b1dcb209b39f4f7d359762c42da490fecb7cd2",
+  "repository": "lean4human/L4H-20261211-092101-39CF-CloitreVToothpickStrictQuadraticBounds",
+  "reviewer_operation": "site-review-RHvK9TaodvE7uUewMOAicq-oymLTOeeBdYfi7Eaiyz4",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen original statement captures the entire second sentence of the opening paragraph of Section Nine on page thirty. It keeps the universal threshold and both strict comparisons. The definition paragraphs fix the same honeycomb rule, seed orientation, cumulative count and exact cone mass density as the paper. Theorem Thirty Two supplies the limiting endpoint values as established context. The original author separately poses the optimal error, Hölder exponent and prefix correction questions, which place no additional conditions on the exact sentence registered here.",
+  "source_digest": "8557f9c27dfb7868d41287ffdaa565bd4f005114e749b6f370d24f006657d290",
+  "target_id": "proposition"
+}

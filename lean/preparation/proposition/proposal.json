@@ -1,0 +1,99 @@
+{
+  "clauses": [
+    {
+      "excerpt": "The honeycomb vertices are \\(A(x,y)=(0,x,y)\\) and \\(B(x,y)=(1,x,y)\\), with \\(x,y\\in\\mathbb Z\\). The neighbors of \\(A(x,y)\\) are \\(B(x,y), B(x-1,y), B(x,y-1)\\). The adjacency is undirected.\n\nFor a retained domain containing the seed \\(A(0,0)\\), the seed is born at time zero and every other vertex is initially intact. At each tick, vertices born at the preceding tick send one proposal to each retained neighbor. An intact vertex receiving exactly one proposal is born. An intact vertex receiving two or three proposals is blocked. Born and blocked vertices keep their status forever and ignore later proposals. Only a vertex born at the preceding tick emits.",
+      "id": "honeycomb-first-touch",
+      "lean_fragment": "def CloitreBounds.seed : Bool × ℤ × ℤ := (false, 0, 0)\n\ndef CloitreBounds.omittedNeighbor : Bool × ℤ × ℤ := (true, 0, -1)\n\ndef CloitreBounds.neighbors (v : Bool × ℤ × ℤ) : List (Bool × ℤ × ℤ) :=\n  let x := v.2.1\n  let y := v.2.2\n  if v.1 then\n    [(false, x, y), (false, x + 1, y), (false, x, y + 1)]\n  else\n    [(true, x, y), (true, x - 1, y), (true, x, y - 1)]\n\ndef CloitreBounds.state (D : Finset (Bool × ℤ × ℤ)) (omitThird : Bool) :\n    ℕ → (Bool × ℤ × ℤ) → Option (ℕ × ℕ)\n  | 0, v =>\n      if v ∈ D ∧ v = CloitreBounds.seed then some (0, 1) else none\n  | t + 1, v =>\n      match CloitreBounds.state D omitThird t v with\n      | some data => some data\n      | none =>\n          if v ∈ D then\n            let count := ((CloitreBounds.neighbors v).filter fun w =>\n              (CloitreBounds.state D omitThird t w == some (t, 1)) &&\n                !(omitThird && (w == CloitreBounds.seed) &&\n                  (v == CloitreBounds.omittedNeighbor))).length\n            if count = 0 then none else some (t + 1, count)\n          else none\n\ndef CloitreBounds.isBorn : Option (ℕ × ℕ) → Bool\n  | none => false\n  | some (_, count) => count == 1\n\ndef CloitreBounds.countBorn (D : Finset (Bool × ℤ × ℤ))\n    (omitThird : Bool) (t : ℕ) : ℕ :=\n  (D.filter fun v =>\n    CloitreBounds.isBorn (CloitreBounds.state D omitThird t v) = true).card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For the global V-toothpick count, use the whole honeycomb and restrict the seed's own emission to \\(B(0,0)\\) and \\(B(-1,0)\\). By Lemma 5, the pieces placed at round \\(n\\ge1\\) are counted by births at time \\(n-1\\). Thus \\(a(n)\\) counts all vertices born at times \\(0,\\ldots,n-1\\). The Lean definition computes this in the finite box \\(|x|,|y|\\le n\\), which contains every vertex reached within those times because a lattice step changes either coordinate by at most one.",
+      "id": "global-cumulative-count",
+      "lean_fragment": "def CloitreBounds.box (n : ℕ) : Finset (Bool × ℤ × ℤ) :=\n  let interval := Finset.Icc (-(n : ℤ)) (n : ℤ)\n  Finset.product (Finset.univ : Finset Bool) (Finset.product interval interval)\n\ndef CloitreBounds.total (n : ℕ) : ℕ :=\n  if n = 0 then 0 else CloitreBounds.countBorn (CloitreBounds.box n) true (n - 1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For the cone of size \\(r\\ge1\\), retain precisely\n\\[\nK_r=\\{(p,x,y):p\\in\\{0,1\\},\\ x,y\\in\\mathbb Z,\\ x,y\\ge0,\\ 2x+y+p<r\\}.\n\\]\nRun the ordinary growth rule on this cone, with the seed emitting to every retained neighbor. Write \\(C_r(z)\\) for its birth polynomial, whose coefficient at \\(z^t\\) counts births at time \\(t\\), and set \\(C_0=0\\). Put \\(c_r=C_r(1)\\), the total number of vertices ever born in the cone. In a finite domain with \\(N\\) vertices a birth time is at most \\(N-1\\), as explained in Remark 4, so the Lean definition counts all vertices born by time \\(\\#K_r\\).",
+      "id": "cone-mass",
+      "lean_fragment": "def CloitreBounds.cone (r : ℕ) : Finset (Bool × ℤ × ℤ) :=\n  (Finset.product (Finset.univ : Finset Bool)\n    (Finset.product (Finset.Ico (0 : ℤ) (r : ℤ))\n      (Finset.Ico (0 : ℤ) (r : ℤ)))).filter fun v =>\n        2 * v.2.1 + v.2.2 + (if v.1 then 1 else 0) < (r : ℤ)\n\ndef CloitreBounds.coneMass (r : ℕ) : ℕ :=\n  let D := CloitreBounds.cone r\n  CloitreBounds.countBorn D false D.card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Equation 25 gives the exact density constant\n\\[\n\\kappa=\\frac56-\\frac16\\sum_{k=1}^{\\infty}\\frac{c_{2^k}-c_{2^k-1}}{4^k}.\n\\]\nThe series converges absolutely by the estimates in the proof of Theorem 25 and Appendix A. Its subtraction and division are real-valued. The Lean target uses this series, reindexed from zero.",
+      "id": "density-constant",
+      "lean_fragment": "noncomputable def CloitreBounds.kappa : ℝ :=\n  5 / 6 - (1 / 6) * (tsum fun k : ℕ =>\n    ((CloitreBounds.coneMass (2 ^ (k + 1)) : ℝ) -\n      (CloitreBounds.coneMass (2 ^ (k + 1) - 1) : ℝ)) / (4 : ℝ) ^ (k + 1))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let \\(a(n)\\) be the total number of V-toothpicks after \\(n\\) rounds of Cloitre's honeycomb growth, with \\(a(0)=0\\). Let \\(\\kappa\\) be the density constant in Theorem 24, given equivalently by the absolutely convergent series in Equation 25 specified below. Theorem 32 establishes\n\\[\n\\liminf_{n\\to\\infty}\\frac{a(n)}{n^2}=\\frac{9\\kappa}{8},\\qquad\n\\limsup_{n\\to\\infty}\\frac{a(n)}{n^2}=\\frac{3\\kappa}{2}.\n\\]\nIs it true that for every integer \\(n\\ge 3\\),\n\\[\n\\frac{9\\kappa}{8}<\\frac{a(n)}{n^2}<\\frac{3\\kappa}{2}?\n\\]\nBoth inequalities must be strict at every such index.",
+      "id": "pointwise-strict-bounds",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 3 ≤ n →\n    9 * CloitreBounds.kappa / 8 < (CloitreBounds.total n : ℝ) / (n : ℝ) ^ 2 ∧\n      (CloitreBounds.total n : ℝ) / (n : ℝ) ^ 2 < 3 * CloitreBounds.kappa / 2",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-9a49ab75c7b30e6f5a57170df53723068776c9ae",
+  "reading": {
+    "en": {
+      "contribution": "The target encodes the cumulative honeycomb growth and the exact density from the cone mass series, then states both strict comparisons at each round in the required range.",
+      "credit": "Benoît Cloitre posed the strict finite round question and proved the density and the limiting ratios. Omar E. Pol introduced the V-toothpick construction and counting sequence in 2009.",
+      "motivation": "The asymptotic lower and upper quadratic constants describe the extremes approached in the limit. Cloitre asks whether these same constants also bound the count strictly at every finite round starting with the third.",
+      "statement": "Let \\(a(n)\\) be the total number of V-toothpicks after \\(n\\) rounds of Cloitre's honeycomb growth, with \\(a(0)=0\\). Let \\(\\kappa\\) be the density constant in Theorem 24, given equivalently by the absolutely convergent series in Equation 25 specified below. Theorem 32 establishes\n\\[\n\\liminf_{n\\to\\infty}\\frac{a(n)}{n^2}=\\frac{9\\kappa}{8},\\qquad\n\\limsup_{n\\to\\infty}\\frac{a(n)}{n^2}=\\frac{3\\kappa}{2}.\n\\]\nIs it true that for every integer \\(n\\ge 3\\),\n\\[\n\\frac{9\\kappa}{8}<\\frac{a(n)}{n^2}<\\frac{3\\kappa}{2}?\n\\]\nBoth inequalities must be strict at every such index.",
+      "title": "Do all V-toothpick counts lie strictly between their limiting quadratic bounds?"
+    },
+    "zh": {
+      "contribution": "目标先按原文的蜂窝格生长规则定义累计计数，再用锥形区域的质量差级数定义精确密度，最后要求指定范围内每一轮同时满足两个严格不等式。",
+      "credit": "Benoît Cloitre 提出了严格双边界的问题，并证明了密度及两个极限比值。Omar E. Pol 于二零零九年提出 V 形牙签构造与计数序列。",
+      "motivation": "原文确定了归一化计数的渐近下极限与上极限。Cloitre 询问这两个常数能否同时约束从第三轮起的每一轮计数，并且每一轮都严格介于两界之间。",
+      "statement": "设 \\(a(n)\\) 为 Cloitre 的蜂窝格 V 形牙签生长经过 \\(n\\) 轮后的牙签总数，且 \\(a(0)=0\\)。令 \\(\\kappa\\) 为定理 24 中的密度常数，它等价地由下文所给的式 25 中的绝对收敛级数确定。定理 32 已证明\n\\[\n\\liminf_{n\\to\\infty}\\frac{a(n)}{n^2}=\\frac{9\\kappa}{8},\\qquad\n\\limsup_{n\\to\\infty}\\frac{a(n)}{n^2}=\\frac{3\\kappa}{2}.\n\\]\n是否对于每个整数 \\(n\\ge 3\\)，都有\n\\[\n\\frac{9\\kappa}{8}<\\frac{a(n)}{n^2}<\\frac{3\\kappa}{2}?\n\\]\n上述范围内每个指标处的两个不等式均须严格成立。",
+      "title": "V 形牙签序列的计数是否始终严格介于两个极限二次界之间？"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-092101-39CF-CloitreVToothpickStrictQuadraticBounds",
+  "review_scope": {
+    "boundary_cases": "The zero-round count and empty cone have value zero. The proposition includes round three and excludes earlier rounds. A count equal to either bound would fail the proposition.",
+    "correspondence": {
+      "conclusion": "The conjunction compares the same real normalized count to nine eighths of the density below and three halves above, both with strict inequalities.",
+      "correspondence": "The frozen original statement, both submitted languages and the Lean proposition agree on the count, the specified density, the threshold, the constants and the direction of both comparisons.",
+      "definitions": "The frozen growth implements first touch on the honeycomb, counts all births through the preceding tick for the global sequence, and computes the fixed density from the ordinary cone masses.",
+      "hypotheses": "Natural round numbers subject only to the threshold of three are precisely the integer rounds covered by the paper. The sequence and density are defined, not assumed.",
+      "reviewer": "site-review-RHvK9TaodvE7uUewMOAicq-oymLTOeeBdYfi7Eaiyz4",
+      "scope": "The theorem on the limiting ratios is established context. This registration covers only the separate pointwise question attributed to Cloitre in the first paragraph of Section Nine.",
+      "source_statement": "Section Nine, page thirty, second sentence of the opening paragraph, asks whether the normalized count lies strictly between both specified bounds at every round starting with the third."
+    },
+    "dependencies": "Cloitre’s Definition Three, Remark Four, Lemma Five, Section Three subsection Two, Equation Twenty Five and Theorem Thirty Two fix the meaning of the model and constants. The Lean target imports Mathlib.",
+    "domains": "The growth uses integer coordinate pairs in two colors, natural times and cone sizes, and a real sum and real quotient for the target comparisons.",
+    "nonvacuity": "The index threshold is inhabited, both model variants have the specified seed, and the series in the fixed real definition is absolutely convergent by the paper’s estimates.",
+    "preparer": "site-publication-9a49ab75c7b30e6f5a57170df53723068776c9ae",
+    "reviewer": "site-review-RHvK9TaodvE7uUewMOAicq-oymLTOeeBdYfi7Eaiyz4",
+    "source_sha256": "8557f9c27dfb7868d41287ffdaa565bd4f005114e749b6f370d24f006657d290",
+    "target_digest": "b1049c77a1f2674b4bb055fb50843fdcbc50217812509313e314b10e16299444"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Benoît Cloitre"
+    ],
+    "locator": "Section Nine, page thirty, second sentence of the opening paragraph. The count is defined in Section One and Lemma Five. The density is defined in Theorem Twenty Four and expressed in Equation Twenty Five. The limiting ratios are given in Theorem Thirty Two.",
+    "path": "README.md",
+    "prior_credit": "Benoît Cloitre proves the existence of the density, its convergent series representation, the asymptotic profile and both limiting ratios in Theorems Twenty Four, Twenty Five and Thirty Two. Proposition Thirty Three supplies a general upper bound. Omar E. Pol introduced the V-toothpick construction and its counting sequence in 2009, as acknowledged in Section One.",
+    "revision": "9a49ab75c7b30e6f5a57170df53723068776c9ae",
+    "sha256": "8557f9c27dfb7868d41287ffdaa565bd4f005114e749b6f370d24f006657d290"
+  },
+  "source_digest": "8557f9c27dfb7868d41287ffdaa565bd4f005114e749b6f370d24f006657d290",
+  "sources": {
+    "README.md": {
+      "sha256": "8557f9c27dfb7868d41287ffdaa565bd4f005114e749b6f370d24f006657d290"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef CloitreBounds.seed : Bool × ℤ × ℤ := (false, 0, 0)\n\ndef CloitreBounds.omittedNeighbor : Bool × ℤ × ℤ := (true, 0, -1)\n\ndef CloitreBounds.neighbors (v : Bool × ℤ × ℤ) : List (Bool × ℤ × ℤ) :=\n  let x := v.2.1\n  let y := v.2.2\n  if v.1 then\n    [(false, x, y), (false, x + 1, y), (false, x, y + 1)]\n  else\n    [(true, x, y), (true, x - 1, y), (true, x, y - 1)]\n\ndef CloitreBounds.state (D : Finset (Bool × ℤ × ℤ)) (omitThird : Bool) :\n    ℕ → (Bool × ℤ × ℤ) → Option (ℕ × ℕ)\n  | 0, v =>\n      if v ∈ D ∧ v = CloitreBounds.seed then some (0, 1) else none\n  | t + 1, v =>\n      match CloitreBounds.state D omitThird t v with\n      | some data => some data\n      | none =>\n          if v ∈ D then\n            let count := ((CloitreBounds.neighbors v).filter fun w =>\n              (CloitreBounds.state D omitThird t w == some (t, 1)) &&\n                !(omitThird && (w == CloitreBounds.seed) &&\n                  (v == CloitreBounds.omittedNeighbor))).length\n            if count = 0 then none else some (t + 1, count)\n          else none\n\ndef CloitreBounds.isBorn : Option (ℕ × ℕ) → Bool\n  | none => false\n  | some (_, count) => count == 1\n\ndef CloitreBounds.countBorn (D : Finset (Bool × ℤ × ℤ))\n    (omitThird : Bool) (t : ℕ) : ℕ :=\n  (D.filter fun v =>\n    CloitreBounds.isBorn (CloitreBounds.state D omitThird t v) = true).card\n\ndef CloitreBounds.box (n : ℕ) : Finset (Bool × ℤ × ℤ) :=\n  let interval := Finset.Icc (-(n : ℤ)) (n : ℤ)\n  Finset.product (Finset.univ : Finset Bool) (Finset.product interval interval)\n\ndef CloitreBounds.total (n : ℕ) : ℕ :=\n  if n = 0 then 0 else CloitreBounds.countBorn (CloitreBounds.box n) true (n - 1)\n\ndef CloitreBounds.cone (r : ℕ) : Finset (Bool × ℤ × ℤ) :=\n  (Finset.product (Finset.univ : Finset Bool)\n    (Finset.product (Finset.Ico (0 : ℤ) (r : ℤ))\n      (Finset.Ico (0 : ℤ) (r : ℤ)))).filter fun v =>\n        2 * v.2.1 + v.2.2 + (if v.1 then 1 else 0) < (r : ℤ)\n\ndef CloitreBounds.coneMass (r : ℕ) : ℕ :=\n  let D := CloitreBounds.cone r\n  CloitreBounds.countBorn D false D.card\n\nnoncomputable def CloitreBounds.kappa : ℝ :=\n  5 / 6 - (1 / 6) * (tsum fun k : ℕ =>\n    ((CloitreBounds.coneMass (2 ^ (k + 1)) : ℝ) -\n      (CloitreBounds.coneMass (2 ^ (k + 1) - 1) : ℝ)) / (4 : ℝ) ^ (k + 1))\n\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 3 ≤ n →\n    9 * CloitreBounds.kappa / 8 < (CloitreBounds.total n : ℝ) / (n : ℝ) ^ 2 ∧\n      (CloitreBounds.total n : ℝ) / (n : ℝ) ^ 2 < 3 * CloitreBounds.kappa / 2\n",
+    "state": "preparing",
+    "target_digest": "b1049c77a1f2674b4bb055fb50843fdcbc50217812509313e314b10e16299444"
+  },
+  "target_id": "proposition"
+}
